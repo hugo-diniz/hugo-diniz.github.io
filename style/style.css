@@ -615,3 +615,7 @@ body.term-max::after{content:"";position:fixed;inset:0;background:rgba(11,20,36,
 @media (prefers-reduced-motion:reduce){.term.focus .term-cursor{animation:none}}
 .js .term.rv.in.closed{transform:scale(.9);opacity:0;pointer-events:none}
 .term.closed .term-body,.term.closed .term-bar{display:none}
+.term-solo{max-width:960px;margin:0 auto}
+.term-solo .term-body{height:460px}
+.term-reopen[hidden]{display:none}
+@media (max-width:600px){.term-solo .term-body{height:380px}}
