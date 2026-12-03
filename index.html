@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="style/style.css">
 <script src="init.js"></script>
 <script src="script.js" defer></script>
+<script src="terminal.js" defer></script>
 </head>
 <body class="has-sky">
 <header class="top" id="top-of-page"><div class="wrap">
@@ -80,6 +81,29 @@
    <li><span>En unité</span><b>12 semaines à l’ESIOC, BA 118</b></li>
    <li><span>Militaire</span><b>Réserve depuis 2025, PMS Marine 2026</b></li>
   </ul>
+ </div>
+</section>
+
+<section class="wrap band" id="terminal" style="padding-top:0">
+ <div class="sec-title"><div><p class="label">Terminal</p><h2>En ligne de commande</h2></div><p class="mute">Tape <code>help</code> dans le terminal, ou clique sur une commande.</p></div>
+ <div class="term-grid">
+  <div class="term-wrap">
+   <div class="term t-clair rv">
+    <div class="term-bar">
+     <div class="tl"><button type="button" id="tl-close" class="tl-btn tl-red" aria-label="Fermer le terminal"></button><button type="button" id="tl-min" class="tl-btn tl-yellow" aria-label="Réduire le terminal"></button><button type="button" id="tl-max" class="tl-btn tl-green" aria-label="Agrandir le terminal"></button></div>
+     <span class="term-title"><svg class="term-home" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8l6-5 6 5v6H10v-4H6v4H2z"/></svg><span id="term-title">hugo — -bash — 80×24</span></span>
+    </div>
+    <div class="term-body" id="term-body" role="log" aria-live="polite" aria-label="Sortie du terminal">
+     <div class="term-out" id="term-out"></div>
+     <label class="term-line" for="term-in"><span id="term-prompt" class="term-prompt"></span><span id="term-typed" class="term-typed"></span><span class="term-cursor" aria-hidden="true"></span><input id="term-in" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Commande du terminal"></label>
+    </div>
+   </div>
+   <button type="button" id="term-reopen" class="btn soft term-reopen" hidden>Rouvrir le terminal</button>
+  </div>
+  <div class="term-cmds rv" style="--i:1">
+   <div class="cmd-grid"><button type="button" class="cmd" data-cmd="help"><code>help</code><span>Toutes les commandes</span></button><button type="button" class="cmd" data-cmd="whoami"><code>whoami</code><span>Qui suis-je ?</span></button><button type="button" class="cmd" data-cmd="experience"><code>experience</code><span>Mes expériences</span></button><button type="button" class="cmd" data-cmd="skills"><code>skills</code><span>Mon auto-évaluation</span></button><button type="button" class="cmd" data-cmd="projets"><code>projets</code><span>Mes projets</span></button><button type="button" class="cmd" data-cmd="certifs"><code>certifs</code><span>Mes certifications</span></button><button type="button" class="cmd" data-cmd="cat stage.txt"><code>cat stage.txt</code><span>Ce que je recherche</span></button><button type="button" class="cmd" data-cmd="contact"><code>contact</code><span>Me joindre</span></button><button type="button" class="cmd" data-cmd="neofetch"><code>neofetch</code><span>Infos système</span></button><button type="button" class="cmd" data-cmd="ping"><code>ping</code><span>Suis-je disponible ?</span></button><button type="button" class="cmd" data-cmd="traceroute"><code>traceroute</code><span>Le chemin jusqu’ici</span></button><button type="button" class="cmd" data-cmd="nmap"><code>nmap</code><span>Scanner mes compétences</span></button><button type="button" class="cmd" data-cmd="tree"><code>tree</code><span>Arborescence du site</span></button><button type="button" class="cmd" data-cmd="theme sombre"><code>theme sombre</code><span>Changer de thème</span></button><button type="button" class="cmd" data-cmd="cowsay"><code>cowsay</code><span>Une vache qui parle</span></button><button type="button" class="cmd" data-cmd="matrix"><code>matrix</code><span>Pluie de caractères</span></button></div>
+   <p class="mute term-tip">Tab complète · ↑ ↓ historique · Ctrl+C interrompt · <code>cd projets</code> change de page · <code>man ping</code> affiche l’aide d’une commande. Les boutons de la fenêtre fonctionnent aussi.</p>
+  </div>
  </div>
 </section>
 

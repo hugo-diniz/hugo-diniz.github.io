@@ -11,7 +11,7 @@ Réalisé dans le cadre de la **SAÉ 54 — Portfolio évalué de S6**.
 
 | Page | Description |
 |---|---|
-| `index.html` | Accueil : présentation, profil, stage à la BA 118, certifications, domaines de compétences, contact |
+| `index.html` | Accueil : présentation, profil, terminal interactif, stage à la BA 118, certifications, domaines de compétences, contact |
 | `parcours.html` | Carnet de vol des expériences (stage, réserve, préparation militaire, photographie) et diplômes |
 | `competences.html` | Les 5 compétences du BUT R&T parcours Cybersécurité, les apprentissages critiques de BUT3, les preuves associées et une auto-évaluation |
 | `projets.html` | Projet de stage (gestion d'artefacts pour un réseau cloisonné) et lab personnel |
@@ -39,6 +39,19 @@ Toutes écrites à la main, en CSS et en JavaScript, sans bibliothèque :
 - galerie dévoilée en volet, agrandissement au clic ;
 - transitions entre les pages (View Transitions API).
 
+## Terminal interactif
+
+Un faux terminal façon Terminal macOS sur l'accueil permet d'explorer le portfolio en ligne de commande.
+
+- **Profil** : `whoami`, `formation`, `experience`, `competences`, `skills`, `projets`, `certifs`, `langues`, `valeurs`, `stage`, `contact`, `cv`
+- **Fichiers** : `ls [-l]`, `cd <page>`, `cat <fichier>`, `tree`, `pwd`, `open`
+- **Réseau** : `ping`, `traceroute`, `nmap`, `ifconfig`, `ssh`, `curl`
+- **Système** : `neofetch`, `top`, `uname -a`, `uptime`, `env`, `echo $USER`, `date`, `history`, `theme <clair|sombre|cocarde>`, `clear`, `exit`
+- **Bonus** : `cowsay`, `fortune`, `matrix`, `hack`… et quelques commandes cachées
+
+Autocomplétion avec Tab (commandes, pages, fichiers), historique avec ↑ ↓, Ctrl+C pour interrompre, Ctrl+L pour effacer, `man <commande>`, suggestion en cas de faute de frappe, boutons de fenêtre fonctionnels (fermer, réduire, plein écran), taille « colonnes × lignes » dans le titre.
+Toute la sortie est construite en `textContent` : rien de ce que tape le visiteur n'est interprété comme du HTML.
+
 ## Performances
 
 - Animations continues mises en pause hors écran et dans les onglets en arrière-plan.
@@ -65,6 +78,7 @@ Toutes écrites à la main, en CSS et en JavaScript, sans bibliothèque :
 │   exterieur.html, bilan.html, mentions_legales.html, 404.html
 ├── style/style.css        # feuille de style unique
 ├── script.js              # animations
+├── terminal.js            # terminal interactif (accueil)
 ├── init.js                # chargé avant l'affichage (anti-clickjacking)
 ├── font/                  # Space Grotesk (woff2)
 ├── image/                 # images, miniatures WebP, favicons
