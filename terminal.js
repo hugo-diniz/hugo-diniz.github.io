@@ -65,7 +65,7 @@
     def('help', 'aide', 'Liste des commandes', () => {
       const groups = {};
       for (const [k, v] of Object.entries(C)) if (!v.hidden) (groups[v.group] ||= []).push(k);
-      const names = { aide: 'Aide', profil: 'Profil', fichiers: 'Fichiers et navigation', reseau: 'Réseau', systeme: 'Système', fun: 'Quartier libre' };
+      const names = { aide: 'Aide', profil: 'Profil', fichiers: 'Fichiers et navigation', reseau: 'Réseau', systeme: 'Système' };
       for (const g of Object.keys(names)) {
         if (!groups[g]) continue;
         line(['c-head', names[g]]);
@@ -248,69 +248,6 @@
     def('clear', 'systeme', 'Effacer l’écran', () => { out.textContent = ''; });
     def('exit', 'systeme', 'Fermer le terminal', () => closeTerm());
 
-    // --- Quartier libre (thème militaire et aéronautique)
-    const NATO = { a: 'Alpha', b: 'Bravo', c: 'Charlie', d: 'Delta', e: 'Echo', f: 'Foxtrot', g: 'Golf', h: 'Hotel', i: 'India', j: 'Juliett', k: 'Kilo', l: 'Lima', m: 'Mike', n: 'November', o: 'Oscar', p: 'Papa', q: 'Quebec', r: 'Romeo', s: 'Sierra', t: 'Tango', u: 'Uniform', v: 'Victor', w: 'Whiskey', x: 'X-ray', y: 'Yankee', z: 'Zulu', 0: 'Zéro', 1: 'Un', 2: 'Deux', 3: 'Trois', 4: 'Quatre', 5: 'Cinq', 6: 'Six', 7: 'Sept', 8: 'Huit', 9: 'Neuf' };
-    const plain = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-    def('alphabet', 'fun', 'Épeler en alphabet OTAN', arg => {
-      const t = plain(arg || 'hugo');
-      const words = [...t].map(ch => ch === ' ' ? '/' : NATO[ch]).filter(Boolean);
-      if (!words.length) return line(['c-err', 'usage : alphabet <mot>']);
-      line(...words.flatMap((w, i) => [[w === '/' ? 'c-dim' : 'c-key', w], i < words.length - 1 ? ' ' : '']));
-    }, { usage: 'alphabet <mot>' });
-    const MORSE = { a: '.-', b: '-...', c: '-.-.', d: '-..', e: '.', f: '..-.', g: '--.', h: '....', i: '..', j: '.---', k: '-.-', l: '.-..', m: '--', n: '-.', o: '---', p: '.--.', q: '--.-', r: '.-.', s: '...', t: '-', u: '..-', v: '...-', w: '.--', x: '-..-', y: '-.--', z: '--..', 0: '-----', 1: '.----', 2: '..---', 3: '...--', 4: '....-', 5: '.....', 6: '-....', 7: '--...', 8: '---..', 9: '----.' };
-    def('morse', 'fun', 'Coder un message en morse', async arg => {
-      const t = plain(arg || 'sos');
-      const code = [...t].map(ch => ch === ' ' ? '/' : MORSE[ch]).filter(Boolean);
-      if (!code.length) return line(['c-err', 'usage : morse <texte>']);
-      const d = line(['c-ok', '']);
-      for (const c of code) { if (cancel) return; d.lastChild.textContent += c + ' '; await wait(110); }
-      line(['c-dim', `${t.toUpperCase()} · ${code.length} caractères transmis`]);
-    }, { usage: 'morse <texte>' });
-    def('zulu', 'fun', 'Heure Zulu (UTC) et groupe date-heure', () => {
-      const n = new Date(), p2 = v => String(v).padStart(2, '0');
-      const mois = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][n.getUTCMonth()];
-      line(['c-key', 'Heure Zulu   '], ['c-num', `${p2(n.getUTCHours())}:${p2(n.getUTCMinutes())}:${p2(n.getUTCSeconds())}Z`]);
-      line(['c-key', 'Heure locale '], n.toLocaleTimeString('fr-FR'));
-      line(['c-key', 'DTG          '], ['c-strong', `${p2(n.getUTCDate())}${p2(n.getUTCHours())}${p2(n.getUTCMinutes())}Z${mois}${String(n.getUTCFullYear()).slice(2)}`]);
-    });
-    def('metar', 'fun', 'Météo aéronautique de Toulouse-Blagnac', () => {
-      const n = new Date(), p2 = v => String(v).padStart(2, '0');
-      line(['c-dim', 'METAR fictif, à ne pas utiliser pour voler :']);
-      line(['c-strong', `LFBO ${p2(n.getUTCDate())}${p2(n.getUTCHours())}00Z 29008KT CAVOK 14/05 Q1021 NOSIG`]);
-      rows([['vent', '290° à 8 nœuds'], ['visibilité', 'CAVOK, plafond et visibilité OK'], ['température', '14 °C, point de rosée 5 °C'], ['QNH', '1021 hPa'], ['tendance', 'pas de changement : conditions idéales pour un stage']], 13);
-    });
-    def('squawk', 'fun', 'Code transpondeur', arg => {
-      const codes = { 7000: ['c-ok', 'Vol à vue, rien à signaler.'], 7500: ['c-err', 'Intervention illicite à bord. Ici, seul le café a été détourné.'], 7600: ['c-num', 'Panne radio. Contact rétabli par e-mail : tape contact.'], 7700: ['c-err', 'Urgence ! Le recruteur n’a pas encore lu le CV : tape cv.'], 2027: ['c-blue', 'Code personnel : disponible en stage du 15/03 au 11/06/2027.'] };
-      const c = codes[arg];
-      if (!c) return line(['c-err', 'usage : squawk <7000|7500|7600|7700|2027>']);
-      line(['c-key', `squawk ${arg} : `], c);
-    }, { usage: 'squawk <7000|7500|7600|7700|2027>' });
-    def('briefing', 'fun', 'Ordre d’opération du stage', () => {
-      const p = [['1. Situation', 'Étudiant en 3e année de BUT R&T Cybersécurité, IUT de Blagnac.'], ['2. Mission', 'Trouver un stage en réseaux, cybersécurité ou télécoms.'], ['3. Exécution', 'Du 15 mars au 11 juin 2027.'], ['4. Soutien', '5 certifications, 12 semaines en unité, une expérience de réserviste.'], ['5. Commandement et transmissions', 'E-mail et LinkedIn : tape contact.']];
-      line(['c-head', 'ORDRE D’OPÉRATION · STAGE 2027']);
-      p.forEach(([k, v]) => { line(['c-key', k]); line('   ' + v); });
-    });
-    def('radio', 'fun', 'Essai radio', async () => {
-      const msgs = [['c-blue', 'Recruteur'], 'Hugo, ici Recruteur, essai radio, comment me recevez-vous ? Parlez.', ['c-user', 'Hugo'], 'Recruteur, ici Hugo, je vous reçois 5 sur 5. Disponible pour un stage en 2027. Parlez.', ['c-blue', 'Recruteur'], 'Ici Recruteur, bien reçu. Terminé.'];
-      for (let i = 0; i < msgs.length && !cancel; i += 2) { await wait(550); line(msgs[i], ['c-dim', ' › '], msgs[i + 1]); }
-    });
-    def('decollage', 'fun', 'Autorisation de décollage', async () => {
-      line(['c-blue', 'Tour'], ['c-dim', ' › '], 'Hugo, piste 32 droite, vent 290° 8 nœuds, autorisé au décollage.');
-      await wait(500); if (cancel) return;
-      line(['c-user', 'Hugo'], ['c-dim', ' › '], 'Autorisé au décollage piste 32 droite, Hugo.');
-      const W = 44, d = line(['c-dim', '']);
-      for (let x = 0; x <= W && !cancel; x += 2) {
-        const alt = x > W * 0.55 ? Math.round((x - W * 0.55) / 3) : 0;
-        d.lastChild.textContent = '═'.repeat(x) + '✈' + ' '.repeat(Math.max(0, W - x)) + (alt ? `  ↑ ${alt * 500} ft` : '');
-        await wait(55);
-      }
-      if (!cancel) line(['c-ok', 'En montée vers le stage 2027. Bon vol.']);
-    });
-    def('sudo', 'fun', 'Super-utilisateur', () => line(['c-err', 'hugo n’est pas dans le fichier sudoers. Cet incident sera signalé.']), { hidden: true });
-    def('rm', 'fun', 'Supprimer', () => line(['c-err', 'rm: opération refusée : ce portfolio est en lecture seule. Bien essayé.']), { hidden: true });
-    def('vim', 'fun', 'Éditeur', () => line(['c-dim', 'Ouverture de vim… Pour en sortir : :q! (ou fermez simplement l’onglet, personne ne juge).']), { hidden: true });
-    def('coffee', 'fun', 'Pause café', () => line('☕ ', ['c-dim', 'Pause café bien méritée. Retour au travail dans 5 minutes.']), { hidden: true });
-
     const names = () => Object.keys(C);
 
     /* ================= Exécution ================= */
@@ -322,7 +259,6 @@
       const sp = cmd.indexOf(' ');
       const name = (sp < 0 ? cmd : cmd.slice(0, sp)).toLowerCase();
       const arg = sp < 0 ? '' : cmd.slice(sp + 1).trim();
-      if (name === 'sudo' && arg) { line(['c-err', `[sudo] mot de passe pour hugo : `]); line(['c-err', 'Désolé, essayez sans sudo.']); blank(); return; }
       const c = C[name];
       if (!c) {
         const near = names().filter(n => !C[n].hidden && (n.startsWith(name.slice(0, 2)) || name.startsWith(n.slice(0, 3))));
