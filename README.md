@@ -47,7 +47,7 @@ Un faux terminal façon Terminal macOS sur l'accueil permet d'explorer le portfo
 - **Fichiers** : `ls [-l]`, `cd <page>`, `cat <fichier>`, `tree`, `pwd`, `open`
 - **Réseau** : `ping`, `traceroute`, `nmap`, `ifconfig`, `ssh`, `curl`
 - **Système** : `neofetch`, `top`, `uname -a`, `uptime`, `env`, `echo $USER`, `date`, `history`, `theme <clair|sombre|cocarde>`, `clear`, `exit`
-- **Bonus** : `cowsay`, `fortune`, `matrix`, `hack`… et quelques commandes cachées
+- **Quartier libre** : `alphabet` (alphabet OTAN), `morse`, `zulu` (heure Zulu et groupe date-heure), `metar`, `squawk`, `briefing`, `radio`, `decollage`… et quelques commandes cachées
 
 Autocomplétion avec Tab (commandes, pages, fichiers), historique avec ↑ ↓, Ctrl+C pour interrompre, Ctrl+L pour effacer, `man <commande>`, suggestion en cas de faute de frappe, boutons de fenêtre fonctionnels (fermer, réduire, plein écran), taille « colonnes × lignes » dans le titre.
 Toute la sortie est construite en `textContent` : rien de ce que tape le visiteur n'est interprété comme du HTML.
