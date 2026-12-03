@@ -65,7 +65,7 @@
     def('help', 'aide', 'Liste des commandes', () => {
       const groups = {};
       for (const [k, v] of Object.entries(C)) if (!v.hidden) (groups[v.group] ||= []).push(k);
-      const names = { aide: 'Aide', profil: 'Profil', fichiers: 'Fichiers et navigation', reseau: 'Réseau', systeme: 'Système', fun: 'Pour s’amuser' };
+      const names = { aide: 'Aide', profil: 'Profil', fichiers: 'Fichiers et navigation', reseau: 'Réseau', systeme: 'Système', fun: 'Quartier libre' };
       for (const g of Object.keys(names)) {
         if (!groups[g]) continue;
         line(['c-head', names[g]]);
@@ -248,32 +248,63 @@
     def('clear', 'systeme', 'Effacer l’écran', () => { out.textContent = ''; });
     def('exit', 'systeme', 'Fermer le terminal', () => closeTerm());
 
-    // --- Pour s'amuser
-    def('cowsay', 'fun', 'Une vache qui parle', arg => {
-      const t = arg || 'Prêt pour un stage en 2027 !';
-      line(' ' + '_'.repeat(t.length + 2)); line('< ' + t + ' >'); line(' ' + '-'.repeat(t.length + 2));
-      ['        \\   ^__^', '         \\  (oo)\\_______', '            (__)\\       )\\/\\', '                ||----w |', '                ||     ||'].forEach(l => line(['c-blue', l]));
-    }, { usage: 'cowsay <texte>' });
-    def('fortune', 'fun', 'Un conseil au hasard', () => {
-      const f = ['Lis les journaux avant de tester au hasard.', 'Documente chaque étape en une phrase.', 'Remonte un blocage tôt.', 'Un lab chez soi vaut mieux qu’un long discours en entretien.', 'Le meilleur pare-feu reste un utilisateur averti.', 'Sauvegarde avant de modifier. Toujours.'];
-      line(['c-blue', '» '], f[Math.floor(Math.random() * f.length)]);
+    // --- Quartier libre (thème militaire et aéronautique)
+    const NATO = { a: 'Alpha', b: 'Bravo', c: 'Charlie', d: 'Delta', e: 'Echo', f: 'Foxtrot', g: 'Golf', h: 'Hotel', i: 'India', j: 'Juliett', k: 'Kilo', l: 'Lima', m: 'Mike', n: 'November', o: 'Oscar', p: 'Papa', q: 'Quebec', r: 'Romeo', s: 'Sierra', t: 'Tango', u: 'Uniform', v: 'Victor', w: 'Whiskey', x: 'X-ray', y: 'Yankee', z: 'Zulu', 0: 'Zéro', 1: 'Un', 2: 'Deux', 3: 'Trois', 4: 'Quatre', 5: 'Cinq', 6: 'Six', 7: 'Sept', 8: 'Huit', 9: 'Neuf' };
+    const plain = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    def('alphabet', 'fun', 'Épeler en alphabet OTAN', arg => {
+      const t = plain(arg || 'hugo');
+      const words = [...t].map(ch => ch === ' ' ? '/' : NATO[ch]).filter(Boolean);
+      if (!words.length) return line(['c-err', 'usage : alphabet <mot>']);
+      line(...words.flatMap((w, i) => [[w === '/' ? 'c-dim' : 'c-key', w], i < words.length - 1 ? ' ' : '']));
+    }, { usage: 'alphabet <mot>' });
+    const MORSE = { a: '.-', b: '-...', c: '-.-.', d: '-..', e: '.', f: '..-.', g: '--.', h: '....', i: '..', j: '.---', k: '-.-', l: '.-..', m: '--', n: '-.', o: '---', p: '.--.', q: '--.-', r: '.-.', s: '...', t: '-', u: '..-', v: '...-', w: '.--', x: '-..-', y: '-.--', z: '--..', 0: '-----', 1: '.----', 2: '..---', 3: '...--', 4: '....-', 5: '.....', 6: '-....', 7: '--...', 8: '---..', 9: '----.' };
+    def('morse', 'fun', 'Coder un message en morse', async arg => {
+      const t = plain(arg || 'sos');
+      const code = [...t].map(ch => ch === ' ' ? '/' : MORSE[ch]).filter(Boolean);
+      if (!code.length) return line(['c-err', 'usage : morse <texte>']);
+      const d = line(['c-ok', '']);
+      for (const c of code) { if (cancel) return; d.lastChild.textContent += c + ' '; await wait(110); }
+      line(['c-dim', `${t.toUpperCase()} · ${code.length} caractères transmis`]);
+    }, { usage: 'morse <texte>' });
+    def('zulu', 'fun', 'Heure Zulu (UTC) et groupe date-heure', () => {
+      const n = new Date(), p2 = v => String(v).padStart(2, '0');
+      const mois = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][n.getUTCMonth()];
+      line(['c-key', 'Heure Zulu   '], ['c-num', `${p2(n.getUTCHours())}:${p2(n.getUTCMinutes())}:${p2(n.getUTCSeconds())}Z`]);
+      line(['c-key', 'Heure locale '], n.toLocaleTimeString('fr-FR'));
+      line(['c-key', 'DTG          '], ['c-strong', `${p2(n.getUTCDate())}${p2(n.getUTCHours())}${p2(n.getUTCMinutes())}Z${mois}${String(n.getUTCFullYear()).slice(2)}`]);
     });
-    def('matrix', 'fun', 'Pluie de caractères', async () => {
-      const g = '01アイウエオカキクケコサシスセソ<>/#$%';
-      for (let i = 0; i < 14 && !cancel; i++) {
-        let s = ''; for (let j = 0; j < 46; j++) s += Math.random() < .55 ? g[Math.floor(Math.random() * g.length)] : ' ';
-        line(['c-ok', s]); await wait(70);
-      }
-      if (!cancel) line(['c-dim', 'Wake up, Hugo… (Ctrl+C pour interrompre)']);
+    def('metar', 'fun', 'Météo aéronautique de Toulouse-Blagnac', () => {
+      const n = new Date(), p2 = v => String(v).padStart(2, '0');
+      line(['c-dim', 'METAR fictif, à ne pas utiliser pour voler :']);
+      line(['c-strong', `LFBO ${p2(n.getUTCDate())}${p2(n.getUTCHours())}00Z 29008KT CAVOK 14/05 Q1021 NOSIG`]);
+      rows([['vent', '290° à 8 nœuds'], ['visibilité', 'CAVOK, plafond et visibilité OK'], ['température', '14 °C, point de rosée 5 °C'], ['QNH', '1021 hPa'], ['tendance', 'pas de changement : conditions idéales pour un stage']], 13);
     });
-    def('hack', 'fun', 'Lancer une attaque (non)', async () => {
-      const steps = ['Initialisation', 'Contournement du pare-feu', 'Escalade de privilèges'];
-      for (const s of steps) {
-        if (cancel) return;
-        const d = line(['c-dim', s.padEnd(28)], ['c-ok', bar(0, 20)]);
-        for (let p = 0; p <= 100 && !cancel; p += 20) { d.lastChild.textContent = bar(p, 20); await wait(70); }
+    def('squawk', 'fun', 'Code transpondeur', arg => {
+      const codes = { 7000: ['c-ok', 'Vol à vue, rien à signaler.'], 7500: ['c-err', 'Intervention illicite à bord. Ici, seul le café a été détourné.'], 7600: ['c-num', 'Panne radio. Contact rétabli par e-mail : tape contact.'], 7700: ['c-err', 'Urgence ! Le recruteur n’a pas encore lu le CV : tape cv.'], 2027: ['c-blue', 'Code personnel : disponible en stage du 15/03 au 11/06/2027.'] };
+      const c = codes[arg];
+      if (!c) return line(['c-err', 'usage : squawk <7000|7500|7600|7700|2027>']);
+      line(['c-key', `squawk ${arg} : `], c);
+    }, { usage: 'squawk <7000|7500|7600|7700|2027>' });
+    def('briefing', 'fun', 'Ordre d’opération du stage', () => {
+      const p = [['1. Situation', 'Étudiant en 3e année de BUT R&T Cybersécurité, IUT de Blagnac.'], ['2. Mission', 'Trouver un stage en réseaux, cybersécurité ou télécoms.'], ['3. Exécution', 'Du 15 mars au 11 juin 2027.'], ['4. Soutien', '5 certifications, 12 semaines en unité, une expérience de réserviste.'], ['5. Commandement et transmissions', 'E-mail et LinkedIn : tape contact.']];
+      line(['c-head', 'ORDRE D’OPÉRATION · STAGE 2027']);
+      p.forEach(([k, v]) => { line(['c-key', k]); line('   ' + v); });
+    });
+    def('radio', 'fun', 'Essai radio', async () => {
+      const msgs = [['c-blue', 'Recruteur'], 'Hugo, ici Recruteur, essai radio, comment me recevez-vous ? Parlez.', ['c-user', 'Hugo'], 'Recruteur, ici Hugo, je vous reçois 5 sur 5. Disponible pour un stage en 2027. Parlez.', ['c-blue', 'Recruteur'], 'Ici Recruteur, bien reçu. Terminé.'];
+      for (let i = 0; i < msgs.length && !cancel; i += 2) { await wait(550); line(msgs[i], ['c-dim', ' › '], msgs[i + 1]); }
+    });
+    def('decollage', 'fun', 'Autorisation de décollage', async () => {
+      line(['c-blue', 'Tour'], ['c-dim', ' › '], 'Hugo, piste 32 droite, vent 290° 8 nœuds, autorisé au décollage.');
+      await wait(500); if (cancel) return;
+      line(['c-user', 'Hugo'], ['c-dim', ' › '], 'Autorisé au décollage piste 32 droite, Hugo.');
+      const W = 44, d = line(['c-dim', '']);
+      for (let x = 0; x <= W && !cancel; x += 2) {
+        const alt = x > W * 0.55 ? Math.round((x - W * 0.55) / 3) : 0;
+        d.lastChild.textContent = '═'.repeat(x) + '✈' + ' '.repeat(Math.max(0, W - x)) + (alt ? `  ↑ ${alt * 500} ft` : '');
+        await wait(55);
       }
-      if (!cancel) { line(['c-err', 'ACCÈS REFUSÉ.']); line(['c-dim', 'Ici on défend les systèmes, on ne les attaque pas. Tape certifs.']); }
+      if (!cancel) line(['c-ok', 'En montée vers le stage 2027. Bon vol.']);
     });
     def('sudo', 'fun', 'Super-utilisateur', () => line(['c-err', 'hugo n’est pas dans le fichier sudoers. Cet incident sera signalé.']), { hidden: true });
     def('rm', 'fun', 'Supprimer', () => line(['c-err', 'rm: opération refusée : ce portfolio est en lecture seule. Bien essayé.']), { hidden: true });
