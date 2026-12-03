@@ -310,17 +310,6 @@
     /* ================= Saisie (curseur bloc façon macOS) ================= */
     const refreshTyped = () => { typed.textContent = input.value; };
     input.addEventListener('input', refreshTyped);
-    const typeAndRun = async cmd => {
-      if (busy) return;
-      const r = body.getBoundingClientRect();
-      if (r.top < 70 || r.bottom > innerHeight) body.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-      busy = true; input.value = ''; refreshTyped();
-      for (const ch of cmd) { input.value += ch; refreshTyped(); await wait(42); }
-      await wait(130);
-      input.value = ''; refreshTyped(); busy = false;
-      await run(cmd);
-      input.focus({ preventScroll: true });
-    };
 
     let tabCycle = null;
     input.addEventListener('keydown', e => {
@@ -353,9 +342,7 @@
     input.addEventListener('focus', () => term.classList.add('focus'));
     input.addEventListener('blur', () => term.classList.remove('focus'));
     body.addEventListener('click', () => { if (!getSelection().toString()) input.focus({ preventScroll: true }); });
-    document.querySelectorAll('.cmd[data-cmd]').forEach(b => b.addEventListener('click', async () => {
-      b.classList.add('run'); await typeAndRun(b.dataset.cmd); b.classList.remove('run');
-    }));
+
 
     /* ================= Boutons de fenêtre ================= */
     const reopen = document.getElementById('term-reopen');
@@ -388,7 +375,7 @@
       const d = last ? new Date(last) : new Date();
       line(['c-dim', `Dernière connexion : ${d.toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' })} sur console`]);
       await wait(350);
-      line('Bienvenue sur le portfolio de ', ['c-strong', 'Hugo Diniz'], '. Tape ', ['c-key', 'help'], ' ou clique sur une commande.');
+      line('Bienvenue sur le portfolio de ', ['c-strong', 'Hugo Diniz'], '. Tape ', ['c-key', 'help'], ' pour la liste des commandes.');
       blank();
       busy = false; setPrompt();
     }
